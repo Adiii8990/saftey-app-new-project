@@ -1,0 +1,27 @@
+{
+  "name": "safety-management-app",
+  "version": "1.0.0",
+  "description": "A web application for managing construction site safety, including tools for reporting and safety checks.",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "live-server src",
+    "build": "webpack --mode production",
+    "test": "jest"
+  },
+  "keywords": [
+    "safety",
+    "construction",
+    "management",
+    "reporting"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "live-server": "^1.2.1",
+    "webpack": "^5.64.4",
+    "jest": "^27.4.5"
+  },
+  "devDependencies": {
+    "webpack-cli": "^4.9.1"
+  }
+}

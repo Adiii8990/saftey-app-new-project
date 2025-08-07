@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafetyFirst - Construction Safety Management</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }.app-container {
+            max-width: 428px;
+            margin: 0 auto;
+            background: #f8f9fa;
+            min-height: 100vh;
+            box-shadow: 0 0 40px rgba(0,0,0,0.1);
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 80px; /* Space for FAB */
+        }.header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #d63447 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+        }.login-container {
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 80px);
+            background: #ffffff;
+            flex: 1;
+        }.login-box {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 350px;
+            margin-top: -80px;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #d63447;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .nav-tab.active {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            cursor: pointer;
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .stat-card .value {
+    font-size: 32px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+        .hazard-list {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .hazard-list h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .hazard-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #d63447 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 30px;
+            box-shadow: 0 6px 20px rgba(214, 52, 71, 0.4);
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }.modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .drawing-color-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .drawing-color-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            background: #f8f9fa;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #imageCanvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        #drawingTools {
+            background: rgba(255,255,255,0.95);
+            border-radius: 10px;
+            padding: 10px;
+            margin-top: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .timeframe-container {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .priority-high {
+            color: #d63447;
+        }
+
+        .priority-medium {
+            color: #ff9800;
+        }
+
+        .priority-low {
+            color: #4caf50;
+        }
+
+        .notification {
+            position: fixed;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            z-index: 3000;
+            transition: all 0.3s;
+            max-width: 350px;
+            width: 90%;
+        }
+
+        .notification.show {
+            top: 20px;
+        }
+
+        /* Safety Officer Specific Styles */
+        #safety-officer-login-section {
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        #safety-officer-login-section label {
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        #safety-officer-login-section input {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        #safety-officer-login-section input[type="submit"] {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        #safety-officer-login-section input[type="submit"]:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        #safety-officer-dashboard {
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        #toolbox {
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        #pending-operations, #operations {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        #pending-operations li, #operations li {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        #pending-operations li:last-child, #operations li:last-child {
+            border-bottom: none;
+        }
+
+        #pending-operations h2, #operations h2 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        #pending-operations p, #operations p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        #pending-operations button, #operations button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+            transition: background 0.3s;
+        }
+
+        #pending-operations button:hover, #operations button:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+    </style>
+</head>
+<body><div class="app-container">
+        <div class="header">
+            <h1>⚠️ SafetyFirst</h1>
+            <div id="userDisplay" style="display: none;">
+                <div class="user-info">
+                    <span id="currentUser"></span>
+                </div>
+                <button class="logout-btn" onclick="handleLogout()">Logout</button>
+            </div>
+        </div>
+        
+        <div id="loginView" class="login-container">
+            <div class="login-box">
+                <h2>Welcome Back</h2>
+                <form onsubmit="handleLogin(event); return false;">
+                    <div class="form-group">
+                        <label>Select User Role</label>
+                        <select id="userRole" required>
+                            <option value="">Choose role...</option>
+                            <option value="safety-officer">Safety Officer</option>
+                            <option value="supervisor">Supervisor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="userName" placeholder="Enter your name" required>
+                    </div>
+                    <button type="submit" class="btn">Login</button>
+                </form>
+            </div>
+        </div>
+        <div id="mainView" style="display: none;" class="main-content">
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="switchTab(event, 'dashboard')">
+                    📊 Dashboard
+                </button>
+                <button class="nav-tab" onclick="switchTab(event, 'reports')">
+                    📋 Reports
+                </button>
+                <button class="nav-tab" onclick="switchTab(event, 'tools')">
+                    🔧 Tools
+                </button>
+            </div>
+
+            <div id="dashboardTab" class="content">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <h3>Total Issues</h3>
+                        <div class="value" id="totalIssues">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Open Issues</h3>
+                        <div class="value" id="openIssues">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Resolved</h3>
+                        <div class="value" id="resolved">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Overdue</h3>
+                        <div class="value" id="overdue">0</div>
+                    </div>
+                </div>
+
+                <div class="hazard-list">
+                    <h2>Recent Reports</h2>
+                    <div id="recentReports">
+                        <p style="color: #999; text-align: center;">No reports yet</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reportsTab" class="content" style="display: none;">
+                <div class="hazard-list">
+                    <h2>All Safety Reports</h2>
+                    <div id="reportsList">
+                        <p style="color: #999; text-align: center;">No reports found</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="toolsTab" class="content" style="display: none;">
+                <div class="hazard-list">
+                    <h2>Safety Tools</h2><div style="padding: 20px; background: #f8f9fa; border-radius: 10px; margin-bottom: 15px;">
+                        <h3 style="margin-bottom: 10px;">🏗️ Crane Load Calculator</h3>
+                        <div class="form-group">
+                            <label>Crane Maximum Capacity (tons)</label>
+                            <input type="number" id="craneCapacity" placeholder="e.g., 50" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>Boom Length (meters)</label>
+                            <input type="number" id="boomLength" placeholder="e.g., 30" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>Load Radius (meters)</label>
+                            <input type="number" id="loadRadius" placeholder="e.g., 15" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>Boom Angle (degrees)</label>
+                            <input type="number" id="boomAngle" placeholder="e.g., 45" min="0" max="90" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Total Weight of Lifting Accessories (tons)</label>
+                            <input type="number" id="accessoryWeight" placeholder="e.g., 0.5" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>Wind Speed (km/h)</label>
+                            <input type="number" id="windSpeed" placeholder="e.g., 15" step="0.1">
+                        </div>
+                        <button class="btn" onclick="calculateSWL()">Calculate SWL</button>
+                        <div id="swlResult" style="margin-top: 15px; padding: 15px; background: #e8f5e9; border-radius: 10px; display: none;">
+                            <h4>Calculation Results:</h4>
+                            <div style="margin: 10px 0;">
+                                <strong>Base SWL:</strong> <span id="baseSWL">0</span> tons<br>
+                                <strong>Adjusted for Accessories:</strong> <span id="adjustedSWL">0</span> tons<br>
+                                <strong>Final SWL (with safety factor):</strong> <span id="finalSWL">0</span> tons
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <strong>Status:</strong> <span id="swlStatus" style="font-weight: bold;"></span>
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <strong>Notes:</strong><br>
+                            <ul id="swlNotes" style="margin-left: 20px;"></ul>
+                        </div>
+                        <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center">
+                            <small>
+                                Assigned to: ${r.supervisor} | Status: ${r.status}<br>
+                                Resolution Time: ${timeframeDisplay}
+                            </small>
+                                <ul id="swlNotes" style="margin-left: 20px;"></ul>
+                            </div>
+                            <button class="btn" onclick="generateSWLReport()" style="margin-top: 10px;">
+                                📄 Generate PDF Report
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                        <h3 style="margin-bottom: 10px;">📋 Equipment Safety Guidelines</h3>
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="padding: 8px 0;">✅ Always conduct pre-operation inspection</li>
+                            <li style="padding: 8px 0;">✅ Check blind spots before moving</li>
+                            <li style="padding: 8px 0;">✅ Maintain 3-point contact when entering/exiting</li>
+                            <li style="padding: 8px 0;">✅ Never exceed rated capacity</li>
+                            <li style="padding: 8px 0;">✅ Verify load weight before lifting</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fab" id="addFab" onclick="openReportModal()">+</div>
+        </div>
+
+        <div id="reportModal" class="modal">
+            <div class="modal-content">
+                <h2 style="margin-bottom: 20px;">Report Safety Hazard</h2>
+                
+                <!-- Hazard Category and Type -->
+                <div class="form-group">
+                    <label>Hazard Category</label><select id="hazardCategory" onchange="updateHazardTypes()" required>
+                        <option value="">Select category...</option>
+                        <option value="physical">Physical Hazards</option>
+                        <option value="chemical">Chemical Hazards</option>
+                        <option value="biological">Biological Hazards</option>
+                        <option value="ergonomic">Ergonomic Hazards</option>
+                        <option value="psychological">Psychological Hazards</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Hazard Type</label>
+                    <select id="hazardType">
+                        <option value="">Select category first...</option>
+                    </select>
+                </div>
+
+                <!-- Photo/Image Section -->
+                <div class="form-group">
+                    <label>Photo Evidence</label>
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                        <button class="btn" onclick="openCamera()" style="flex: 1;">📸 Take Photo</button>
+                        <button class="btn" onclick="uploadImage()" style="flex: 1;">📁 Upload Image</button>
+                    </div>
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                    
+                    <!-- Image Preview and Drawing Canvas -->
+                    <div id="imagePreviewContainer" style="display: none; margin: 10px 0;">
+                        <canvas id="imageCanvas" style="width: 100%; border: 2px solid #ddd; border-radius: 10px;"></canvas>
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            <button class="btn" onclick="toggleDrawing()" style="flex: 1;">✏️ Toggle Drawing</button>
+                            <button class="btn" onclick="clearDrawing()" style="flex: 1;">🗑️ Clear Drawing</button>
+                        </div>
+                        
+                        <!-- Drawing Tools -->
+                        <div id="drawingTools" style="display: none; margin-top: 10px; padding: 10px; background: #f5f5f5; border-radius: 10px;">
+                            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                <button onclick="setDrawingColor('#ff0000')" style="width: 30px; height: 30px; border-radius: 50%; background: #ff0000; border: none;"></button>
+                                <button onclick="setDrawingColor('#ffff00')" style="width: 30px; height: 30px; border-radius: 50%; background: #ffff00; border: none;"></button>
+                                <button onclick="setDrawingColor('#00ff00')" style="width: 30px; height: 30px; border-radius: 50%; background: #00ff00; border: none;"></button>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <label>Brush Size:</label>
+                                <input type="range" min="1" max="20" value="5" onchange="setBrushSize(this.value)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label>Hazard Description</label>
+                    <textarea id="hazardDescription" rows="4" placeholder="Describe the hazard in detail..."></textarea>
+                </div>
+
+                <!-- Supervisor Assignment -->
+                <div class="form-group">
+                    <label>Assign to Supervisor</label>
+                    <select id="supervisor">
+                        <option value="">Select supervisor...</option>
+                        <option value="John Smith">John Smith</option>
+                        <option value="Jane Doe">Jane Doe</option>
+                        <option value="Mike Johnson">Mike Johnson</option>
+                    </select>
+                </div>
+
+                <!-- Resolution Timeframe -->
+                <div class="form-group">
+                    <label>Resolution Timeframe</label>
+                    <div style="display: flex; gap: 10px; align-items: flex-start;">
+                        <div style="flex: 1;">
+                            <select id="timeframeType" onchange="toggleCustomTimeframe()">
+                                <option value="preset">Preset Time</option>
+                                <option value="custom">Custom Time</option>
+                            </select>
+                        </div>
+                        <div id="presetTimeframe" style="flex: 1;">
+                            <select id="timeframe">
+                                <option value="24">24 hours</option>
+                                <option value="48">48 hours</option>
+                                <option value="72">72 hours</option>
+                                <option value="96">96 hours</option>
+                                <option value="120">5 days</option>
+                                <option value="168">1 week</option>
+                            </select>
+                        </div>
+                        <div id="customTimeframe" style="flex: 1; display: none;">
+                            <div style="display: flex; gap: 5px;">
+                                <input type="number" id="customTime" min="1" placeholder="Time">
+                                <select id="customTimeUnit">
+                                    <option value="hours">Hours</option>
+                                    <option value="days">Days</option>
+                                    <option value="weeks">Weeks</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Priority Level -->
+                <div class="form-group">
+                    <label>Priority Level</label>
+                    <select id="priority">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="critical">Critical</option>
+                    </select>
+                </div>
+                
+                <!-- Submit and Cancel Buttons -->
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button class="btn" onclick="submitReport()" style="flex: 1;">Submit Report</button>
+                    <button class="btn" onclick="closeReportModal()" style="flex: 1; background: #999;">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="notification" class="notification">
+            <p id="notificationText"></p>
+        </div>
+
+        <!-- Safety Officer Login Form -->
+        <div id="safety-officer-login-section">
+          <form id="safety-officer-login">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username"><br><br>
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password"><br><br>
+            <input type="submit" value="Login">
+          </form>
+        </div>
+
+        <!-- Safety Officer Dashboard -->
+        <div id="safety-officer-dashboard" style="display:none;">
+          <h1>Safety Officer Dashboard</h1>
+          <ul id="pending-operations">
+            <!-- List of pending operations -->
+          </ul>
+        </div>
+
+        <!-- Toolbox Section -->
+        <div id="toolbox">
+          <h1>Toolbox</h1>
+          <ul id="operations">
+            <!-- List of operations -->
+          </ul>
+        </div>
+    </div><script>
+const hazardTypes = {
+    physical: [
+        "Moving Machinery/Equipment",
+        "Working at Height",
+        "Falling Objects",
+        "Electrical Hazards",
+        "Hot Work/Fire Risk",
+        "Confined Spaces",
+        "Noise",
+        "Vibration",
+        "Slips, Trips, Falls"
+    ],
+    chemical: [
+        "Toxic Substances",
+        "Corrosive Materials",
+        "Flammable Materials",
+        "Explosive Materials",
+        "Dust/Fumes",
+        "Chemical Spills"
+    ],
+    biological: [
+        "Bacteria/Viruses",
+        "Fungi/Mold",
+        "Blood-borne Pathogens",
+        "Animal/Insect Hazards"
+    ],
+    ergonomic: [
+        "Manual Handling",
+        "Repetitive Motion",
+        "Poor Workstation Design",
+        "Awkward Postures",
+        "Extended Standing/Sitting"
+    ],
+    psychological: [
+        "Work Stress",
+        "Fatigue",
+        "Violence/Harassment",
+        "Poor Communication",
+        "Inadequate Training"
+    ]
+};
+let currentUser = null;
+let reports = [];
+let selectedReport = null;
+
+// Drawing variables
+let isDrawingMode = false;
+let canvas, ctx;
+let drawing = false;
+let lastX = 0;
+let lastY = 0;
+let currentColor = '#ff0000';
+let currentSize = 5;
+let originalImage = null;
+
+// Initialize canvas and drawing tools when document loads
+document.addEventListener('DOMContentLoaded', () => {
+    canvas = document.getElementById('imageCanvas');
+    if (canvas) {
+        ctx = canvas.getContext('2d');
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+        canvas.addEventListener('touchstart', handleTouchStart);
+        canvas.addEventListener('touchmove', handleTouchMove);
+        canvas.addEventListener('touchend', stopDrawing);
+    }
+    updateHazardTypes();
+});
+
+// Drawing functions
+function toggleDrawing() {
+    isDrawingMode = !isDrawingMode;
+    document.getElementById('drawingTools').style.display = isDrawingMode ? 'block' : 'none';
+    canvas.style.cursor = isDrawingMode ? 'crosshair' : 'default';
+}
+function setDrawingColor(color) { currentColor = color; }
+function setBrushSize(size) { currentSize = size; }
+function startDrawing(e) {
+    if (!isDrawingMode) return;
+    drawing = true;
+    const rect = canvas.getBoundingClientRect();
+    lastX = (e.clientX - rect.left) * (canvas.width / rect.width);
+    lastY = (e.clientY - rect.top) * (canvas.height / rect.height);
+}
+function draw(e) {
+    if (!isDrawingMode || !drawing) return;
+    const rect = canvas.getBoundingClientRect();
+    const currentX = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const currentY = (e.clientY - rect.top) * (canvas.height / rect.height);
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(currentX, currentY);
+    ctx.strokeStyle = currentColor;
+    ctx.lineWidth = currentSize;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    lastX = currentX;
+    lastY = currentY;
+}
+function stopDrawing() { drawing = false; }
+function handleTouchStart(e) {
+    if (!isDrawingMode) return;
+    e.preventDefault();
+    const touch = e.touches[0];
+    const rect = canvas.getBoundingClientRect();
+    lastX = (touch.clientX - rect.left) * (canvas.width / rect.width);
+    lastY = (touch.clientY - rect.top) * (canvas.height / rect.height);
+    drawing = true;
+}
+function handleTouchMove(e) {
+    if (!isDrawingMode || !drawing) return;
+    e.preventDefault();
+    const touch = e.touches[0];
+    const rect = canvas.getBoundingClientRect();
+    const currentX = (touch.clientX - rect.left) * (canvas.width / rect.width);
+    const currentY = (touch.clientY - rect.top) * (canvas.height / rect.height);
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(currentX, currentY);
+    ctx.strokeStyle = currentColor;
+    ctx.lineWidth = currentSize;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    lastX = currentX;
+    lastY = currentY;
+}
+function clearDrawing() {
+    if (originalImage) ctx.putImageData(originalImage, 0, 0);
+}
+function removeImage() {
+    document.getElementById('imagePreviewContainer').style.display = 'none';
+    originalImage = null;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+// Camera and image handling
+function openCamera() {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+        .then(stream => {
+            const videoElement = document.createElement('video');
+            videoElement.style.display = 'none';
+            document.body.appendChild(videoElement);
+            videoElement.srcObject = stream;
+            videoElement.play();
+            const modal = document.createElement('div');
+            modal.style.position = 'fixed';
+            modal.style.top = '0';
+            modal.style.left = '0';
+            modal.style.width = '100%';
+            modal.style.height = '100%';
+            modal.style.backgroundColor = 'black';
+            modal.style.zIndex = '10000';
+            modal.style.display = 'flex';
+            modal.style.flexDirection = 'column';
+            modal.style.alignItems = 'center';
+            modal.style.justifyContent = 'center';
+            const preview = document.createElement('video');
+            preview.style.maxWidth = '100%';
+            preview.style.maxHeight = '80vh';
+            preview.style.objectFit = 'contain';
+            preview.srcObject = stream;
+            preview.play();
+            modal.appendChild(preview);
+            const captureBtn = document.createElement('button');
+            captureBtn.className = 'btn';
+            captureBtn.textContent = '📸 Take Photo';
+            captureBtn.style.margin = '20px';
+            captureBtn.onclick = () => {
+                canvas.width = preview.videoWidth;
+                canvas.height = preview.videoHeight;
+                ctx.drawImage(preview, 0, 0);
+                originalImage = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                stream.getTracks().forEach(track => track.stop());
+                document.body.removeChild(modal);
+                document.body.removeChild(videoElement);
+                document.getElementById('imagePreviewContainer').style.display = 'block';
+            };
+            modal.appendChild(captureBtn);
+            document.body.appendChild(modal);
+        })
+        .catch(err => {
+            showNotification('Unable to access camera. Please check permissions.');
+        });
+}
+function uploadImage() {
+    document.getElementById('imageUpload').click();
+}
+function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+                originalImage = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                document.getElementById('imagePreviewContainer').style.display = 'block';
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+// Hazard type select update
+function updateHazardTypes() {
+    const category = document.getElementById('hazardCategory').value;
+    const hazardTypeSelect = document.getElementById('hazardType');
+    hazardTypeSelect.innerHTML = '<option value="">Select type...</option>';
+    if (category && hazardTypes[category]) {
+        hazardTypes[category].forEach(type => {
+            const option = document.createElement('option');
+            option.value = type.toLowerCase().replace(/\s+/g, '-');
+            option.textContent = type;
+            hazardTypeSelect.appendChild(option);
+        });
+    }
+    hazardTypeSelect.disabled = !category;
+}
+
+// Risk calculation
+function calculateRiskLevel() {
+    const likelihood = parseInt(document.getElementById('likelihood').value);
+    const severity = parseInt(document.getElementById('severity').value);
+    const riskScore = likelihood * severity;
+    const riskLevelDiv = document.getElementById('riskLevel');
+    let riskLevel, color;
+    if (riskScore <= 4) {
+        riskLevel = 'Low Risk';
+        color = '#4caf50';
+    } else if (riskScore <= 12) {
+        riskLevel = 'Medium Risk';
+        color = '#ff9800';
+    } else {
+        riskLevel = 'High Risk';
+        color = '#f44336';
+    }
+    riskLevelDiv.textContent = `Risk Level: ${riskLevel} (Score: ${riskScore})`;
+    riskLevelDiv.style.backgroundColor = color;
+    riskLevelDiv.style.color = 'white';
+}
+
+// Login/Logout
+function handleLogin(event) {
+    if (event) event.preventDefault();
+    const role = document.getElementById('userRole').value;
+    const name = document.getElementById('userName').value.trim();
+    if (!role || !name) {
+        showNotification('Please fill in all fields');
+        return;
+    }
+    currentUser = { name: name, role: role, loginTime: new Date().toISOString() };
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('mainView').style.display = 'block';
+    document.getElementById('userDisplay').style.display = 'block';
+    document.getElementById('currentUser').textContent = `${name} (${role.replace('-', ' ').toUpperCase()})`;
+    if (role === 'supervisor') {
+        document.getElementById('addFab').style.display = 'none';
+    } else {
+        document.getElementById('addFab').style.display = 'flex';
+    }
+    showNotification(`Welcome, ${name}! You are logged in as ${role.replace('-', ' ')}`);
+    updateDashboard();
+    renderReports();
+}
+function handleLogout() {
+    currentUser = null;
+    document.getElementById('loginView').style.display = 'flex';
+    document.getElementById('mainView').style.display = 'none';
+    document.getElementById('userDisplay').style.display = 'none';
+    document.getElementById('userRole').value = '';
+    document.getElementById('userName').value = '';
+    showNotification('Logged out successfully');
+}
+
+// --- Safety Officer Login ---
+const loginSection = document.getElementById('safety-officer-login-section');
+const loginForm = document.getElementById('safety-officer-login');
+const dashboard = document.getElementById('safety-officer-dashboard');
+const pendingOperations = document.getElementById('pending-operations');
+
+loginForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  // Simple demo authentication
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  if (username === "officer" && password === "password") {
+    loginSection.style.display = "none";
+    dashboard.style.display = "block";
+    renderPendingOps();
+  } else {
+    alert("Invalid credentials");
+  }
+});
+
+// --- Render Pending Operations ---
+function renderPendingOps() {
+  pendingOperations.innerHTML = '';
+  pendingOps.forEach((operation) => {
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <h2>${operation.name}</h2>
+      <p>Status: <span id="status-${operation.id}">${operation.status}</span></p>
+      <button id="approve-${operation.id}">Approve</button>
+      <button id="deny-${operation.id}">Deny</button>
+    `;
+    pendingOperations.appendChild(li);
+
+    document.getElementById(`approve-${operation.id}`).onclick = () => {
+      operation.status = "Approved";
+      approveStart();
+      document.getElementById(`status-${operation.id}`).textContent = "Approved";
+      updateToolbox();
+    };
+    document.getElementById(`deny-${operation.id}`).onclick = () => {
+      operation.status = "Denied";
+      denyStart();
+      document.getElementById(`status-${operation.id}`).textContent = "Denied";
+      updateToolbox();
+    };
+  });
+}
+
+// --- Toolbox Section ---
+const operationsList = document.getElementById('operations');
+function updateToolbox() {
+  operationsList.innerHTML = '';
+  operations.forEach((operation) => {
+    // Sync status with pendingOps
+    const pending = pendingOps.find(op => op.id === operation.id);
+    if (pending) operation.status = pending.status;
+    let safeStatus = (operation.status === "Approved" && checkSafetyStatus()) ? "✅ Safe to Start" : "❌ Not Safe";
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <h2>${operation.name}</h2>
+      <p>Status: ${operation.status} - ${safeStatus}</p>
+    `;
+    operationsList.appendChild(li);
+  });
+}
+
+// Initial render
+updateToolbox();
+
+</script>
+</body>
+</html>
